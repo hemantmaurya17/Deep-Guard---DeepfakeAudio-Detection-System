@@ -1,0 +1,26 @@
+# Large model files
+*.ckpt
+*.pkl
+*.bin
+*.pt
+*.pth
+*.h5
+
+# Audio files
+*.wav
+*.mp3
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# Zip files
+*.zip
+
+# Logs
+logs/
+outputs/
+runs/

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Clone Studio — XTTS v2</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Strip -->
+  <div class="top-strip">
+    <!-- <span>Government of India &nbsp;|&nbsp; Ministry of Electronics &amp; IT &nbsp;|&nbsp; AI Research Division</span> -->
+    <span>Module 2 of 3 &nbsp;·&nbsp;
+      <a href="../../tts/frontend/index.html">TTS Studio</a> &nbsp;|&nbsp;
+      <a href="../../deepfake/frontend/index.html">Deepfake Detect</a>
+    </span>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-emblem">🧬</div>
+        <div class="logo-text">
+          <h1>Voice Clone Studio</h1>
+          <p>Zero-Shot Voice Cloning &nbsp;·&nbsp; Coqui XTTS v2</p>
+        </div>
+      </div>
+      <span class="api-pill" id="api-status">● Connecting to API...</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-link" href="../../tts/frontend/index.html">🏠 TTS Studio</a>
+      <a class="nav-link active" href="#">🧬 Voice Clone</a>
+      <a class="nav-link" href="../../deepfake/frontend/index.html">🔍 Deepfake Detect</a>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-inner">
+      <div class="breadcrumb">Home &gt; <span>Voice Clone Studio</span></div>
+      <h2>Voice Cloning — XTTS v2</h2>
+      <p>Zero-shot voice cloning using Coqui XTTS v2. Upload a 5–30 second reference audio and generate speech in that voice across 17 languages.</p>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main>
+    <div class="grid-2">
+
+      <!-- Card 1: Speaker Upload -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">Step 01</span>
+          <h2>Upload Reference Voice</h2>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Upload a 5–30 second clean audio clip of the voice to clone. Longer samples with clear speech give better results.</p>
+
+          <label class="field-label">Speaker Audio File <span class="required-star">*</span></label>
+          <div class="drop-zone" id="speaker-drop"
+            onclick="document.getElementById('speaker-file').click()"
+            ondragover="onDragOver(event, 'speaker-drop')"
+            ondragleave="onDragLeave('speaker-drop')"
+            ondrop="onDrop(event)">
+            <div class="drop-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <p><strong>Click to upload</strong> or drag &amp; drop here</p>
+            <p class="drop-sub">Accepted: WAV, MP3, M4A — Maximum size: 50MB</p>
+          </div>
+          <input type="file" id="speaker-file" accept="audio/*" onchange="onFileSelect(event)" />
+
+          <div class="file-preview hidden" id="speaker-preview">
+            <div class="file-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+              <span id="speaker-fname"></span>
+            </div>
+            <div class="waveform" id="speaker-wave"></div>
+            <audio id="speaker-player" controls></audio>
+          </div>
+
+          <div class="divider"></div>
+
+          <label class="field-label">Or Record via Microphone</label>
+          <button class="btn btn-outline" id="rec-btn" onclick="toggleRecord()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            Start Recording
+          </button>
+          <div class="rec-bar hidden" id="rec-bar">
+            <span class="rec-dot"></span>
+            Recording in progress — <span id="rec-time">0s</span> / 30 seconds max
+          </div>
+
+          <div class="warn-box">
+            ⚠ For best cloning quality, use noise-free audio with a single speaker only.
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Text + Settings -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">Step 02</span>
+          <h2>Text &amp; Synthesis Settings</h2>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Enter the text to be spoken in the cloned voice and configure XTTS v2 parameters.</p>
+
+          <label class="field-label">Text to Synthesize <span class="required-star">*</span></label>
+          <textarea id="clone-text"
+            placeholder="Enter text to clone voice...&#10;&#10;."></textarea>
+          <div class="char-row"><span id="char-count">0</span> / 1000 characters</div>
+
+          <label class="field-label">Target Language</label>
+          <select id="clone-lang">
+            <option value="en">English</option>
+            <option value="hi">Hindi — हिंदी</option>
+            <option value="fr">French — Français</option>
+            <option value="de">German — Deutsch</option>
+            <option value="es">Spanish — Español</option>
+            <option value="it">Italian — Italiano</option>
+            <option value="pt">Portuguese — Português</option>
+            <option value="pl">Polish — Polski</option>
+            <option value="tr">Turkish — Türkçe</option>
+            <option value="ru">Russian — Русский</option>
+            <option value="nl">Dutch — Nederlands</option>
+            <option value="cs">Czech — Čeština</option>
+            <option value="ar">Arabic — العربية</option>
+            <option value="zh-cn">Chinese — 中文</option>
+            <option value="ja">Japanese — 日本語</option>
+            <option value="hu">Hungarian — Magyar</option>
+            <option value="ko">Korean — 한국어</option>
+          </select>
+
+          <label class="field-label">Speech Speed — <strong id="speed-val">1.0x</strong></label>
+          <input type="range" class="slider" id="speed" min="0.5" max="2.0" step="0.1" value="1.0"
+            oninput="document.getElementById('speed-val').textContent = parseFloat(this.value).toFixed(1) + 'x'" />
+
+          <label class="field-label">Temperature (Expressiveness) — <strong id="temp-val">0.75</strong></label>
+          <input type="range" class="slider" id="temperature" min="0.1" max="1.0" step="0.05" value="0.75"
+            oninput="document.getElementById('temp-val').textContent = parseFloat(this.value).toFixed(2)" />
+
+          <div class="divider"></div>
+          <div class="chips">
+            <span class="chip">Model: <strong>XTTS v2</strong></span>
+            <span class="chip">API: <strong>POST /api/clone</strong></span>
+            <span class="chip">Port: <strong>8002</strong></span>
+            <span class="chip">Output: <strong>WAV 22kHz</strong></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Card 3: Generate -->
+    <div class="card mt-20">
+      <div class="card-head">
+        <span class="step-badge">Step 03</span>
+        <h2>Generate Cloned Voice</h2>
+      </div>
+      <div class="card-body">
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn btn-primary" id="clone-btn" onclick="cloneVoice()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Clone &amp; Generate Voice
+          </button>
+          <button class="btn btn-ghost" onclick="resetAll()">↺ Reset</button>
+        </div>
+
+        <div class="progress-wrap hidden" id="progress">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-label" id="progress-label">Loading XTTS v2...</div>
+        </div>
+
+        <div class="result-box hidden" id="result-box">
+          <div class="result-head">
+            <span>✓ Cloned Voice Output</span>
+            <span class="result-badge">Ready for Download</span>
+          </div>
+          <div class="result-body">
+            <div class="waveform" id="output-wave"></div>
+            <audio id="output-audio" controls></audio>
+            <div class="btn-row">
+              <button class="btn btn-success" onclick="downloadResult()">⬇ Download WAV</button>
+              <button class="btn btn-yellow" onclick="sendToDetect()">→ Send to Deepfake Detector</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>VoiceAI Project</strong> &nbsp;·&nbsp; Module 2: Voice Clone Studio &nbsp;·&nbsp; Coqui XTTS v2 &nbsp;·&nbsp; FastAPI Port 8002
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deepfake Audio Detector — VoiceAI Project</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Strip -->
+  <div class="top-strip">
+    <span>Module 3 of 3 &nbsp;·&nbsp;
+      <a href="../../tts/frontend/index.html">TTS Studio</a> &nbsp;|&nbsp;
+      <a href="../../clone/frontend/index.html">Voice Clone</a>
+    </span>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-emblem">🔍</div>
+        <div class="logo-text">
+          <h1>Deepfake Audio Detector</h1>
+          <p>AI Voice Forensics &nbsp;·&nbsp; ECAPA-TDNN · MFCC+GMM</p>
+        </div>
+      </div>
+      <span class="api-pill" id="api-status">● Connecting to API...</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-link" href="../../tts/frontend/index.html">🏠 TTS Studio</a>
+      <a class="nav-link" href="../../clone/frontend/index.html">🧬 Voice Clone</a>
+      <a class="nav-link active" href="#">🔍 Deepfake Detect</a>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-inner">
+      <div class="breadcrumb">Home &gt; <span>Deepfake Audio Detector</span></div>
+      <h2>Audio Deepfake Detection &amp; Forensics</h2>
+      <p>Select a detection model and analyze audio using Speaker Verification (ECAPA-TDNN) or MFCC+GMM — each with individual forensic reports.</p>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main>
+    <div class="grid-2">
+
+      <!-- Card 1: Upload -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">Upload</span>
+          <h2>Submit Audio for Analysis</h2>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Upload the audio file you wish to verify. The system will perform a full forensic analysis using your selected model.</p>
+
+          <label class="field-label">Test Audio File <span class="required-star">*</span></label>
+          <div class="drop-zone" id="detect-drop"
+            onclick="document.getElementById('detect-file').click()"
+            ondragover="onDragOver(event, 'detect-drop')"
+            ondragleave="onDragLeave('detect-drop')"
+            ondrop="onDrop(event)">
+            <div class="drop-icon">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+            </div>
+            <p><strong>Click to upload</strong> or drag &amp; drop audio file</p>
+            <p class="drop-sub">Accepted: WAV, Sample rates supported</p>
+          </div>
+          <input type="file" id="detect-file" accept="audio/*" onchange="onFileSelect(event)" />
+
+          <div class="file-preview hidden" id="detect-preview">
+            <div class="file-tag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <span id="detect-fname"></span>
+            </div>
+            <div class="waveform" id="detect-wave"></div>
+            <audio id="detect-player" controls></audio>
+          </div>
+
+          <div class="meta-grid hidden" id="file-meta">
+            <div class="meta-cell">
+              <div class="mc-val" id="meta-size">—</div>
+              <div class="mc-name">File Size</div>
+            </div>
+            <div class="meta-cell">
+              <div class="mc-val" id="meta-type">—</div>
+              <div class="mc-name">Format</div>
+            </div>
+            <div class="meta-cell">
+              <div class="mc-val" id="meta-dur">—</div>
+              <div class="mc-name">Duration</div>
+            </div>
+          </div>
+
+          <!-- Speaker Verification: Real Samples Upload -->
+          <div id="real-samples-section" class="hidden">
+            <div class="divider"></div>
+            <label class="field-label">Real Voice Samples Folder <span class="required-star">*</span></label>
+            <p class="field-hint">Upload multiple WAV files of the real speaker for comparison.</p>
+            <div class="drop-zone" id="real-drop"
+              onclick="document.getElementById('real-files').click()"
+              ondragover="onDragOver(event, 'real-drop')"
+              ondragleave="onDragLeave('real-drop')"
+              ondrop="onDropReal(event)">
+              <div class="drop-icon">🎙️</div>
+              <p><strong>Click to upload</strong> real voice samples</p>
+              <p class="drop-sub">Upload multiple .WAV files — minimum 2 recommended</p>
+            </div>
+            <input type="file" id="real-files" accept="audio/wav" multiple onchange="onRealFilesSelect(event)" />
+            <div id="real-files-list" class="real-files-list hidden"></div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Card 2: Config -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">Config</span>
+          <h2>Detection Parameters</h2>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Select a detection model. Each model uses a different approach — choose based on your use case.</p>
+
+          <label class="field-label">Detection Model</label>
+          <div class="model-selector">
+            <div class="model-option selected" data-model="spk_verify" onclick="selectModel('spk_verify', this)">
+              <div class="model-icon">🎤</div>
+              <div class="model-info-text">
+                <div class="model-name">Speaker Verification</div>
+                <div class="model-sub">ECAPA-TDNN · SpeechBrain</div>
+              </div>
+              <div class="model-check">✓</div>
+            </div>
+            <div class="model-option" data-model="mfcc_gmm" onclick="selectModel('mfcc_gmm', this)">
+              <div class="model-icon">📊</div>
+              <div class="model-info-text">
+                <div class="model-name">MFCC + GMM</div>
+                <div class="model-sub">Classical · Fast · Lightweight</div>
+              </div>
+              <div class="model-check">✓</div>
+            </div>
+          </div>
+
+          <div class="info-box" id="model-info">
+            <strong>Speaker Verification (ECAPA-TDNN)</strong> — Compares test audio against real speaker samples using SpeechBrain's ECAPA-TDNN model. Scores above 0.70 → Real · 0.55–0.70 → Suspicious · Below 0.55 → Deepfake.
+          </div>
+
+          <!-- Speaker Verify specific config -->
+          <div id="spk-config" class="model-config">
+            <label class="field-label">Similarity Threshold — <strong id="thresh-val">0.70</strong></label>
+            <input type="range" class="slider" id="spk-threshold" min="0.40" max="0.95" step="0.01" value="0.70"
+              oninput="document.getElementById('thresh-val').textContent = parseFloat(this.value).toFixed(2)" />
+            <p class="field-hint">Above threshold → Real &nbsp;|&nbsp; 0.55–0.70 → Suspicious &nbsp;|&nbsp; Below 0.55 → Deepfake</p>
+          </div>
+
+          <!-- MFCC+GMM specific config -->
+          <div id="gmm-config" class="model-config hidden">
+            <label class="field-label">GMM Components — <strong id="gmm-val">16</strong></label>
+            <input type="range" class="slider" id="gmm-components" min="4" max="64" step="4" value="16"
+              oninput="document.getElementById('gmm-val').textContent = this.value" />
+            <label class="field-label">Analysis Mode</label>
+            <select id="gmm-mode">
+              <option value="mfcc">MFCC (13 coefficients)</option>
+              <option value="mfcc_delta">MFCC + Delta + Delta-Delta</option>
+              <option value="mfcc_full">Full MFCC (40 coefficients)</option>
+            </select>
+          </div>
+
+          <div class="divider"></div>
+          <div class="chips" id="api-chips">
+            <span class="chip">API: <strong id="api-endpoint">POST /api/verify</strong></span>
+            <span class="chip" id="port-chip">Port: <strong>8003</strong></span>
+            <span class="chip" id="model-chip">Model: <strong>ECAPA-TDNN</strong></span>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="detect-btn" onclick="runDetection()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              Analyze Audio
+            </button>
+            <button class="btn btn-ghost" onclick="resetAll()">↺ Reset</button>
+          </div>
+
+          <div class="progress-wrap hidden" id="progress">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="progress-label" id="progress-label">Extracting features...</div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Card 3: Results -->
+    <div class="card mt-20">
+      <div class="card-head">
+        <span class="step-badge">Report</span>
+        <h2>Forensic Analysis Report</h2>
+        <span class="model-badge-result hidden" id="model-badge-result"></span>
+      </div>
+      <div class="card-body">
+
+        <!-- Empty State -->
+        <div class="empty-state" id="empty-state">
+          Upload an audio file, select a model, and click "Analyze Audio" to generate a forensic report.
+        </div>
+
+        <!-- Detection Output -->
+        <div class="detection-output hidden" id="detection-output">
+
+          <!-- Verdict -->
+          <div class="verdict-box" id="verdict-box">
+            <div class="verdict-icon" id="verdict-icon"></div>
+            <div class="verdict-label" id="verdict-label"></div>
+            <div class="verdict-sub" id="verdict-sub"></div>
+          </div>
+
+          <!-- Probability Bars -->
+          <div class="prob-section">
+            <div class="prob-row">
+              <span class="prob-name">Real / Human Voice</span>
+              <span class="prob-pct" id="real-pct" style="color:#1e7e34">—</span>
+            </div>
+            <div class="prob-track">
+              <div class="prob-fill real-fill" id="real-fill"></div>
+            </div>
+            <div class="prob-row" style="margin-top:14px">
+              <span class="prob-name">Deepfake / AI-Generated</span>
+              <span class="prob-pct" id="fake-pct" style="color:#c0392b">—</span>
+            </div>
+            <div class="prob-track">
+              <div class="prob-fill fake-fill" id="fake-fill"></div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Speaker Verification Scores Table -->
+          <div id="spk-scores-section" class="hidden">
+            <div class="section-label">
+              <span class="s-badge">Per-Sample</span>
+              <h3>Individual Speaker Scores</h3>
+            </div>
+            <div class="scores-table-wrap">
+              <table class="scores-table" id="scores-table">
+                <thead>
+                  <tr>
+                    <th>Reference File</th>
+                    <th>Similarity Score</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody id="scores-tbody"></tbody>
+              </table>
+            </div>
+            <div class="avg-score-row">
+              <span>Average Similarity Score:</span>
+              <span class="avg-score-val" id="avg-score-val">—</span>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="divider"></div>
+            <div class="section-label">
+              <span class="s-badge">Charts</span>
+              <h3>Visual Analysis</h3>
+            </div>
+            <div class="charts-grid">
+              <div class="chart-card">
+                <div class="chart-title">Per-Sample Similarity Scores</div>
+                <div class="chart-wrap" style="height:200px">
+                  <canvas id="chart-bar"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Average Score Gauge</div>
+                <div class="chart-wrap" style="height:200px; position:relative;">
+                  <canvas id="chart-gauge"></canvas>
+                  <div class="gauge-center">
+                    <div class="gauge-val" id="gauge-val">—</div>
+                    <div class="gauge-lbl" id="gauge-label">—</div>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Score vs Threshold</div>
+                <div class="chart-wrap" style="height:200px">
+                  <canvas id="chart-threshold"></canvas>
+                </div>
+              </div>
+              <div class="chart-card">
+                <div class="chart-title">Feature Radar</div>
+                <div class="chart-wrap" style="height:200px">
+                  <canvas id="chart-radar"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+          </div>
+
+          <!-- Feature Grid -->
+          <div class="section-label">
+            <span class="s-badge">Feature Analysis</span>
+            <h3>Detailed Signal Metrics</h3>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-spectral">—</div>
+              <div class="fc-name">Spectral Score</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-pitch">—</div>
+              <div class="fc-name">Pitch Naturalness</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-temporal">—</div>
+              <div class="fc-name">Temporal Coherence</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-noise">—</div>
+              <div class="fc-name">Noise Pattern</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-artifacts">—</div>
+              <div class="fc-name">Artifacts</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-model">—</div>
+              <div class="fc-name">Model Used</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-zcr">—</div>
+              <div class="fc-name">Zero-Crossing Rate</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-flatness">—</div>
+              <div class="fc-name">Spectral Flatness</div>
+            </div>
+            <div class="feature-cell">
+              <div class="fc-val" id="fc-confidence">—</div>
+              <div class="fc-name">Confidence</div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-outline" onclick="exportReport()">⬇ Export JSON Report</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>VoiceAI Project</strong> &nbsp;·&nbsp; Module 3: Deepfake Detector &nbsp;·&nbsp; ECAPA-TDNN · MFCC+GMM &nbsp;·&nbsp; FastAPI Port 8003 · 8004
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

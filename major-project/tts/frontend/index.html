@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TTS Studio — MahaTTS & ParrotTTS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Strip -->
+  <div class="top-strip">
+    <!-- <span>Government of India &nbsp;|&nbsp; Ministry of Electronics &amp; IT &nbsp;|&nbsp; AI Research Division</span> -->
+    <span>Module 1 of 3 &nbsp;·&nbsp;
+      <a href="../../clone/frontend/index.html">Voice Clone</a> &nbsp;|&nbsp;
+      <a href="../../deepfake/frontend/index.html">Deepfake Detect</a>
+    </span>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo-block">
+        <div class="logo-emblem">🎙️</div>
+        <div class="logo-text">
+          <h1>TTS Studio</h1>
+          <p>Text-to-Speech Engine &nbsp;·&nbsp; MahaTTS &amp; ParrotTTS</p>
+        </div>
+      </div>
+      <span class="api-pill" id="api-status">● Connecting to API...</span>
+    </div>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-link active" href="#">🏠 TTS Studio</a>
+      <a class="nav-link" href="../../clone/frontend/index.html">🧬 Voice Clone</a>
+      <a class="nav-link" href="../../deepfake/frontend/index.html">🔍 Deepfake Detect</a>
+    </div>
+  </nav>
+
+  <!-- Banner -->
+  <div class="banner">
+    <div class="banner-inner">
+      <div class="breadcrumb">Home &gt; <span>TTS Studio</span></div>
+      <h2>Text to Speech Synthesis</h2>
+      <p>Convert text to natural speech using MahaTTS and ParrotTTS. Supports Hindi, English, Marathi and 8+ Indian languages.</p>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <main>
+    <div class="grid-2">
+
+      <!-- Card 1: Text Input -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">Step 01</span>
+          <h2>Text Input &amp; Engine Selection</h2>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Enter the text you want to synthesize and select a TTS engine below.</p>
+
+          <label class="field-label">Text to Synthesize <span class="required-star">*</span></label>
+          <textarea id="tts-text" placeholder="Enter your text here...&#10;&#10;Example: Namaste, main ek AI voice assistant hun."></textarea>
+          <div class="char-row"><span id="char-count">0</span> / 2000 characters</div>
+
+          <label class="field-label">Select TTS Engine</label>
+          <div class="engine-row">
+            <button class="eng-btn active" id="btn-maha" onclick="selectEngine('maha', this)">🇮🇳 MahaTTS</button>
+            <button class="eng-btn" id="btn-parrot" onclick="selectEngine('parrot', this)">🦜 ParrotTTS</button>
+          </div>
+          <div class="info-box" id="engine-info">
+            <strong>MahaTTS</strong> — Open-source multilingual Indian TTS. Best for Hindi, Marathi, Bengali, Telugu, Tamil and other Indian languages.
+          </div>
+
+          <label class="field-label">Language</label>
+          <select id="tts-lang">
+            <option value="hi">Hindi — हिंदी</option>
+            <option value="en">English</option>
+            <option value="mr">Marathi — मराठी</option>
+            <option value="bn">Bengali — বাংলা</option>
+            <option value="te">Telugu — తెలుగు</option>
+            <option value="ta">Tamil — தமிழ்</option>
+            <option value="gu">Gujarati — ગુજરાતી</option>
+            <option value="kn">Kannada — ಕನ್ನಡ</option>
+          </select>
+
+          <label class="field-label">Speaker / Voice</label>
+          <!-- MahaTTS speakers default — Parrot speakers load honge JS se -->
+          <select id="tts-speaker">
+            <option value="female_1">Female — Priya</option>
+            <option value="female_2">Female — Jessica</option>
+            <option value="male_1">Male — Arjun</option>
+            <option value="male_2">Male — Rahul</option>
+            <option value="neutral">Neutral</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Card 2: Settings -->
+      <div class="card">
+        <div class="card-head">
+          <span class="step-badge">Step 02</span>
+          <h2>Audio Configuration</h2>
+        </div>
+        <div class="card-body">
+          <p class="card-desc">Configure speech parameters before synthesis.</p>
+
+          <label class="field-label">Speech Speed — <strong id="speed-val">1.0x</strong></label>
+          <input type="range" class="slider" id="speed" min="0.5" max="2.0" step="0.1" value="1.0"
+            oninput="document.getElementById('speed-val').textContent = parseFloat(this.value).toFixed(1) + 'x'" />
+
+          <label class="field-label">Pitch Adjustment — <strong id="pitch-val">0 (Normal)</strong></label>
+          <input type="range" class="slider" id="pitch" min="-10" max="10" step="1" value="0"
+            oninput="document.getElementById('pitch-val').textContent = this.value == 0 ? '0 (Normal)' : (this.value > 0 ? '+' : '') + this.value" />
+
+          <label class="field-label">Energy / Volume — <strong id="energy-val">1.0</strong></label>
+          <input type="range" class="slider" id="energy" min="0.5" max="2.0" step="0.1" value="1.0"
+            oninput="document.getElementById('energy-val').textContent = parseFloat(this.value).toFixed(1)" />
+
+          <label class="field-label">Sample Rate</label>
+          <select id="sample-rate">
+            <option value="22050">22,050 Hz — Standard</option>
+            <option value="44100">44,100 Hz — High Quality</option>
+            <option value="16000">16,000 Hz — Compact</option>
+          </select>
+
+          <label class="field-label">Output Format</label>
+          <select id="output-format">
+            <option value="wav">WAV — Lossless</option>
+            <option value="mp3">MP3 — Compressed</option>
+            <option value="ogg">OGG — Web Format</option>
+          </select>
+
+          <div class="divider"></div>
+          <div class="chips">
+            <span class="chip">API: <strong>POST /api/tts/synthesize</strong></span>
+            <span class="chip">Port: <strong>8000</strong></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Card 3: Output -->
+    <div class="card mt-20">
+      <div class="card-head">
+        <span class="step-badge">Step 03</span>
+        <h2>Synthesize &amp; Download</h2>
+      </div>
+      <div class="card-body">
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn btn-primary" id="synth-btn" onclick="synthesize()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polygon points="5 3 19 12 5 21 5 3"/>
+            </svg>
+            Synthesize Speech
+          </button>
+          <button class="btn btn-ghost" onclick="resetAll()">↺ Reset Form</button>
+        </div>
+
+        <div class="progress-wrap hidden" id="progress">
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-label" id="progress-label">Processing...</div>
+        </div>
+
+        <div class="result-box hidden" id="result-box">
+          <div class="result-head">
+            <span>✓ Synthesized Audio Output</span>
+            <span class="result-badge">Ready for Download</span>
+          </div>
+          <div class="result-body">
+            <div class="waveform" id="output-wave"></div>
+            <audio id="output-audio" controls></audio>
+            <div class="btn-row">
+              <button class="btn btn-success" onclick="downloadAudio()">⬇ Download Audio</button>
+              <span class="chip" id="audio-meta" style="align-self:center"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <strong>VoiceAI Project</strong> &nbsp;·&nbsp; Module 1: TTS Studio &nbsp;·&nbsp; MahaTTS + ParrotTTS &nbsp;·&nbsp; FastAPI Port 8000
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
